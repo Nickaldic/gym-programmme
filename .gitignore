@@ -2,6 +2,7 @@
 .ci-backend.pid
 .manual-ci.log
 .manual-ci.pid
+code/springboot2y6s2/.local-db/
 qa-automation/.venv/
 qa-automation/api-tests/__pycache__/
 qa-automation/ui-tests/node_modules/
