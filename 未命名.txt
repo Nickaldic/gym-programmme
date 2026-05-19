@@ -1,0 +1,67 @@
+# VS Code 内完整操作（**完全不用手动开系统终端**，直接用 VS Code 内置终端，零 `cd` 报错）
+## 核心原理
+VS Code 自带**内置终端**（底部面板），它是标准 Mac 命令行，提示符是 `%`，**不是浏览器的 `>` JS控制台**，可以直接运行所有测试命令。
+
+---
+
+## 1. 进入后端代码根目录（图形化打开，不用输 `cd`）
+1. 打开 VS Code → 左上角 **文件 → 打开文件夹**
+2. 直接粘贴这个路径，回车：
+```
+/Users/nickal_dic/Documents/学习/软件质量保证实训/springbootA262健身房管理系统/code/springboot2y6s2
+```
+3. 选中文件夹 → 点击**打开**
+✅ 此时 VS Code 已经直接定位到**后端代码根目录**
+
+---
+
+## 2. 打开 VS Code 内置终端（底部）
+顶部菜单：**终端 → 新建终端**
+底部弹出黑窗口（提示符 `%`），**自动在当前根目录**，直接运行：
+```bash
+./mvnw test
+```
+
+---
+
+## 3. 全套自动化测试 VS Code 操作（全程在 VS Code 里切换）
+### ① 后端代码测试（当前目录）
+已经打开后端文件夹，直接运行：
+```bash
+./mvnw test
+```
+
+### ② 启动后端（切换到项目根目录）
+VS Code 内置终端直接输入（一键切目录）：
+```bash
+cd ../..
+./ci/start_backend.sh
+./ci/wait_for_http.sh http://127.0.0.1:8080/springboot2y6s2/front/dist/index.html 180
+```
+
+### ③ API 回归测试
+继续在终端输入：
+```bash
+python3 -m venv qa-automation/.venv
+qa-automation/.venv/bin/pip install -r qa-automation/requirements.txt
+qa-automation/.venv/bin/python -m unittest discover -s qa-automation/api-tests -p 'test_*.py' -v
+```
+
+### ④ UI 自动化测试
+```bash
+cd qa-automation/ui-tests
+NODE_TLS_REJECT_UNAUTHORIZED=0 CYPRESS_DOWNLOAD_MIRROR=https://npmmirror.com/mirrors/cypress npm install
+npx cypress run --browser electron
+```
+
+### ⑤ 关闭后端
+```bash
+cd ../..
+./ci/stop_backend.sh
+```
+
+---
+
+## 关键避坑
+- VS Code **底部终端 = 可用**（提示符 `%`）
+- 浏览器按F12的控制台 = **绝对不能用**（提示符 `>`，会报 `cd is not defined`）

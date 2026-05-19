@@ -1,0 +1,41 @@
+name: gym-master-pipeline
+displayName: 健身房系统主干流水线
+trigger: auto
+
+stages:
+  - name: backend-code-tests
+    displayName: 后端代码级测试
+    jobs:
+      - name: run-backend-tests
+        displayName: 运行 JUnit 集成测试
+        script:
+          - cd code/springboot2y6s2
+          - chmod +x mvnw
+          - ./mvnw test
+
+  - name: start-app
+    displayName: 启动应用冒烟检查
+    jobs:
+      - name: start-and-check
+        displayName: 启动 Spring Boot 并等待服务可用
+        script:
+          - chmod +x ci/start_backend.sh ci/stop_backend.sh ci/wait_for_http.sh
+          - ./ci/start_backend.sh
+          - trap './ci/stop_backend.sh' EXIT
+          - ./ci/wait_for_http.sh http://127.0.0.1:8080/springboot2y6s2/front/dist/index.html 180
+
+  - name: customer-regression
+    displayName: 客户侧回归测试
+    jobs:
+      - name: run-customer-regression
+        displayName: 运行 API 与 UI 自动化
+        script:
+          - chmod +x ci/start_backend.sh ci/stop_backend.sh ci/wait_for_http.sh
+          - ./ci/start_backend.sh
+          - trap './ci/stop_backend.sh' EXIT
+          - ./ci/wait_for_http.sh http://127.0.0.1:8080/springboot2y6s2/front/dist/index.html 180
+          - python3 -m pip install -r qa-automation/requirements.txt
+          - python3 -m unittest discover -s qa-automation/api-tests -p 'test_*.py' -v
+          - cd qa-automation/ui-tests
+          - NODE_TLS_REJECT_UNAUTHORIZED=0 CYPRESS_DOWNLOAD_MIRROR=https://npmmirror.com/mirrors/cypress npm install
+          - npx cypress run --browser electron

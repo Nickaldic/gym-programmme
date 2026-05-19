@@ -1,0 +1,11 @@
+{
+  "name": "gym-ui-tests",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "test": "cypress run --browser electron"
+  },
+  "devDependencies": {
+    "cypress": "^14.5.0"
+  }
+}

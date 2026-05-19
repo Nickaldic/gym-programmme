@@ -1,0 +1,7 @@
+.ci-backend.log
+.ci-backend.pid
+.manual-ci.log
+.manual-ci.pid
+qa-automation/.venv/
+qa-automation/api-tests/__pycache__/
+qa-automation/ui-tests/node_modules/
